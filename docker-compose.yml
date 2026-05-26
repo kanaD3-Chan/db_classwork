@@ -1,0 +1,47 @@
+version: "3.8"
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: express_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: express_station
+      MYSQL_USER: station
+      MYSQL_PASSWORD: station123
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./sql/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test:
+        ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot123"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - express_net
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: express_app
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: mysql://station:station123@mysql:3306/express_station
+      RUST_LOG: info
+    ports:
+      - "9999:9999"
+    networks:
+      - express_net
+
+volumes:
+  mysql_data:
+
+networks:
+  express_net:
+    driver: bridge

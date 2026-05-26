@@ -4,5 +4,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-sqlx = { version = "0.8.6", features = ["mysql", "runtime-tokio"] }
+chrono = "0.4.44"
+dotenvy = "0.15.7"
+sqlx = { version = "0.8.6", features = ["chrono", "mysql", "runtime-tokio"] }
 tokio = { version = "1.51.1", features = ["full"] }
